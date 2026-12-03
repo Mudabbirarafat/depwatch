@@ -23,12 +23,26 @@ from depwatch.scores import rescore
 from depwatch.seed import SEED_PACKAGES, seed
 
 
+class ManifestError(ValueError):
+    """A manifest cannot be read as a package.json."""
+
+
 def names_from_manifest(path: Path) -> list[str]:
     """Read dependency names out of a package.json."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ManifestError(str(error)) from error
+    if not isinstance(data, dict):
+        raise ManifestError("expected a JSON object")
     names: list[str] = []
     for key in ("dependencies", "devDependencies", "peerDependencies"):
-        names.extend((data.get(key) or {}).keys())
+        section = data.get(key)
+        if section is None:
+            continue
+        if not isinstance(section, dict):
+            raise ManifestError(f"{key} must be an object")
+        names.extend(section)
     return sorted(set(names))
 
 
@@ -192,7 +206,11 @@ def main(argv: list[str] | None = None) -> int:
     # Configured here rather than at import, so importing the package does not
     # reach into another program's logging setup.
     logs.configure(level=args.log_level, fmt=args.log_format)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except ManifestError as error:
+        print(f"could not read manifest: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
