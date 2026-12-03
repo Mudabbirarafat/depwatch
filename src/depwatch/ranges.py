@@ -61,7 +61,9 @@ def bounds_for(spec: str) -> tuple[tuple | None, tuple | None] | None:
     if "||" in text or " - " in text:
         return None
 
-    text = re.sub(r"\s+", "", text)
+    text = re.sub(r"^(>=|<=|>|<|=|\^|~)\s+", r"\1", text)
+    if re.search(r"\s", text):
+        return None
 
     # A comparator set such as ">=1.2.3 <2.0.0" survives the collapse as one
     # unparseable token, which is the honest outcome: unsupported.

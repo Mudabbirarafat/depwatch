@@ -55,7 +55,7 @@ def test_prereleases_are_not_resolved_to():
 
 @pytest.mark.parametrize(
     "spec",
-    ["^4 || ^5", "1.0.0 - 2.0.0", ">=4.0.0 <5.0.0", "workspace:*", "npm:other@^1", "file:../x"],
+    ["^4 || ^5", "1.0.0 - 2.0.0", ">=4.0.0 <5.0.0", "workspace:*", "npm:other@^1", "4.1 9.2", "file:../x"],
 )
 def test_unsupported_ranges_are_reported_not_guessed(spec):
     assert bounds_for(spec) is None
