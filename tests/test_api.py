@@ -89,6 +89,17 @@ def test_analyse_scores_and_orders_by_risk(seeded):
     assert body["analysed"][1]["band"] == "low"
 
 
+def test_analyse_orders_equal_scores_by_name(seeded):
+    with session_scope() as session:
+        for name in ("zeta", "alpha"):
+            session.add(Package(ecosystem="npm", name=name, latest_version="1.0.0"))
+    response = seeded.post("/analyse", json={"names": ["zeta", "alpha"]})
+    assert response.status_code == 200
+    reports = response.json()["analysed"]
+    assert [report["name"] for report in reports] == ["alpha", "zeta"]
+    assert reports[0]["score"] == reports[1]["score"]
+
+
 def test_analyse_explains_itself(seeded):
     body = seeded.post("/analyse", json={"names": ["abandoned-thing"]}).json()
     reasons = " ".join(body["analysed"][0]["reasons"])

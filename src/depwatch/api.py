@@ -403,7 +403,7 @@ def analyse(request: AnalyseRequest) -> AnalyseResponse:
                 )
             )
 
-    reports.sort(key=lambda r: r.score, reverse=True)
+    reports.sort(key=lambda report: (-report.score, report.name))
     unknown = sorted(set(requirements) - set(known))
 
     return AnalyseResponse(
