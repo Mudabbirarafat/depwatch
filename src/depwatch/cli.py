@@ -30,7 +30,7 @@ class ManifestError(ValueError):
 def names_from_manifest(path: Path) -> list[str]:
     """Read dependency names out of a package.json."""
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as error:
         raise ManifestError(str(error)) from error
     if not isinstance(data, dict):

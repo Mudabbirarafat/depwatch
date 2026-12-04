@@ -1,6 +1,13 @@
 import pytest
 
-from depwatch.cli import main
+from depwatch.cli import main, names_from_manifest
+
+
+def test_manifest_reader_accepts_a_utf8_bom(tmp_path):
+    manifest = tmp_path / "package.json"
+    manifest.write_text('{"dependencies": {"express": "^5"}}', encoding="utf-8-sig")
+
+    assert names_from_manifest(manifest) == ["express"]
 
 
 @pytest.mark.parametrize("command", ["ingest", "advisories"])
