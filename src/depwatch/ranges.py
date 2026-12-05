@@ -113,6 +113,10 @@ def satisfies(version: str, spec: str) -> bool | None:
     parsed = parse(version)
     if bounds is None or parsed is None:
         return None
+    return _contains(parsed, bounds)
+
+
+def _contains(parsed: tuple, bounds: tuple) -> bool:
     lower, upper = bounds
     if lower is not None and parsed < lower:
         return False
@@ -126,7 +130,8 @@ def resolve(spec: str, available: list[str]) -> str | None:
     unless you ask for it by name, and treating one as the resolved version
     would misreport what you are running.
     """
-    if bounds_for(spec) is None:
+    bounds = bounds_for(spec)
+    if bounds is None:
         return None
 
     best: tuple | None = None
@@ -135,6 +140,6 @@ def resolve(spec: str, available: list[str]) -> str | None:
         parsed = parse(candidate)
         if parsed is None or not parsed[3]:  # skip prereleases
             continue
-        if satisfies(candidate, spec) and (best is None or parsed > best):
+        if _contains(parsed, bounds) and (best is None or parsed > best):
             best, best_text = parsed, candidate
     return best_text
